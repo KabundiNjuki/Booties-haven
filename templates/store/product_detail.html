@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load store_extras %}
+{% block title %}{{ product.name }} — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section style="padding-top:40px">
+  <div class="container">
+    <div class="pd-grid">
+      <div class="pd-gallery gallery">
+        <div class="pd-main-img">
+          {% if images %}
+            <img id="mainImage" class="gallery-main" src="{{ images.0.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <img id="mainImage" class="gallery-main" src="https://images.pexels.com/photos/1456706/pexels-photo-1456706.jpeg?auto=compress&cs=tinysrgb&w=900" alt="{{ product.name }}">
+          {% endif %}
+        </div>
+        {% if images|length > 1 %}
+        <div class="pd-thumbs">
+          {% for img in images %}
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="gallery-thumb {% if forloop.first %}active{% endif %}" data-src="{{ img.image.url }}">
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <span class="product-cat">{{ product.category.name }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</span>
+        <h1 style="margin:6px 0 8px;font-size:2.2rem">{{ product.name }}</h1>
+        {% if review_count %}
+          <div style="color:var(--muted);font-size:.9rem;margin-bottom:6px">
+            {% for i in "12345" %}{% if forloop.counter|is_full_star:average_rating %}★{% else %}☆{% endif %}{% endfor %}
+            {{ average_rating|floatformat:1 }} ({{ review_count }} review{{ review_count|pluralize }})
+          </div>
+        {% endif %}
+        <div class="pd-price">
+          KSh {{ product.current_price|intcomma }}
+          {% if product.has_active_offer %}<span class="price-old">KSh {{ product.regular_price|intcomma }}</span>{% endif %}
+        </div>
+        <p style="color:#444">{{ product.description|linebreaksbr }}</p>
+
+        {% if product.is_sold_out %}
+          <div class="empty" style="padding:20px;text-align:left"><strong>This product is currently sold out in all sizes.</strong></div>
+        {% else %}
+          <form method="post" action="{% url 'store:add_to_cart' %}" class="ajax-add-form">
+            {% csrf_token %}
+            <input type="hidden" name="slug" value="{{ product.slug }}">
+            <span class="label">Size</span>
+            <div class="size-list">
+              {% for s in sizes %}
+                <button type="button" class="size-chip {% if not s.available %}disabled{% endif %}" data-size="{{ s.size }}" data-stock="{{ s.stock }}" {% if not s.available %}disabled{% endif %}>{{ s.size }}</button>
+              {% empty %}
+                <span style="color:var(--muted)">No sizes configured.</span>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="size" id="sizeInput" required>
+
+            <span class="label">Quantity</span>
+            <div style="display:flex;align-items:center;gap:14px;margin:10px 0 20px">
+              <div class="qty" style="border:1px solid var(--line);border-radius:10px;padding:4px 8px">
+                <button type="button" id="qtyMinus">−</button>
+                <input type="text" id="qty" name="quantity" value="1" readonly style="width:32px;text-align:center;border:0;background:transparent;font:inherit">
+                <button type="button" id="qtyPlus">+</button>
+              </div>
+              <span style="color:var(--muted);font-size:.85rem" id="stockNote"></span>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary">Add to Cart</button>
+              <a href="{% url 'store:shop' %}" class="btn btn-outline">Keep shopping</a>
+            </div>
+          </form>
+        {% endif %}
+
+        <div class="trust-row" style="margin-top:24px">
+          <span>🚚 Fast delivery in Nairobi</span><span>↩️ Easy returns</span><span>🔒 Secure checkout</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:60px;max-width:720px">
+      <h2>Reviews {% if review_count %}({{ review_count }}){% endif %}</h2>
+
+      {% if can_review %}
+        <form method="post" action="{% url 'store:submit_review' slug=product.slug %}" class="co-panel" style="margin:16px 0">
+          {% csrf_token %}
+          <span class="label">Your rating</span>
+          <div style="display:flex;gap:6px;margin:8px 0 14px">
+            {% for value, label in rating_choices %}
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
+                <input type="radio" name="rating" value="{{ value }}" {% if value == 5 %}checked{% endif %} required> {{ label }}★
+              </label>
+            {% endfor %}
+          </div>
+          <span class="label">Comment (optional)</span>
+          <textarea name="comment_text" rows="3" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0 14px"></textarea>
+          <button type="submit" class="btn btn-primary">Post review</button>
+        </form>
+      {% elif user.is_authenticated and existing_review %}
+        <p style="color:var(--muted);font-size:.9rem">You reviewed this product: {{ existing_review.rating }}★ — {{ existing_review.comment_text|default:"(no comment)" }}</p>
+      {% elif user.is_authenticated %}
+        <p style="color:var(--muted);font-size:.9rem">Reviews are open to customers with a delivered order for this product.</p>
+      {% else %}
+        <p style="color:var(--muted);font-size:.9rem"><a href="{% url 'account_login' %}" style="color:var(--primary);font-weight:600">Sign in</a> to leave a review.</p>
+      {% endif %}
+
+      {% for review in reviews %}
+        <div class="co-panel" style="margin-bottom:12px">
+          <div class="summary-line">
+            <span><b>{{ review.user.display_name }}</b> · {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+            <span style="color:var(--muted);font-size:.82rem">{{ review.created_at|date:"M j, Y" }}</span>
+          </div>
+          {% if review.comment_text %}<p style="margin-top:8px">{{ review.comment_text }}</p>{% endif %}
+        </div>
+      {% empty %}
+        <p style="color:var(--muted)">No reviews yet — be the first once your order is delivered.</p>
+      {% endfor %}
+    </div>
+
+    {% if related %}
+    <div style="margin-top:80px">
+      <h2>You may also like</h2>
+      <div class="product-grid">
+        {% for p in related %}{% include "store/_product_card.html" with product=p %}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  var qty=document.getElementById('qty');
+  var stockNote=document.getElementById('stockNote');
+  document.querySelectorAll('.size-chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      if(c.classList.contains('disabled'))return;
+      var stock=parseInt(c.dataset.stock,10);
+      if(stockNote) stockNote.textContent='In stock: '+stock;
+      if(qty && parseInt(qty.value,10)>stock){qty.value=stock}
+    });
+  });
+  var minus=document.getElementById('qtyMinus'),plus=document.getElementById('qtyPlus');
+  if(minus)minus.addEventListener('click',function(){qty.value=Math.max(1,parseInt(qty.value,10)-1)});
+  if(plus)plus.addEventListener('click',function(){var max=99;var active=document.querySelector('.size-chip.active');if(active)max=parseInt(active.dataset.stock,10);qty.value=Math.min(max,parseInt(qty.value,10)+1)});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f1ec;font-family:Georgia,'Times New Roman',serif;color:#1c1b19;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ec;padding:32px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.06);">
+          <tr>
+            <td style="background:#1c1b19;padding:28px 32px;">
+              <span style="color:#f4f1ec;font-size:20px;letter-spacing:.5px;">{{ STORE_NAME }}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 6px;font-size:22px;">Order confirmed 🎉</h1>
+              <p style="margin:0 0 24px;color:#6b675f;">Hi {{ order.full_name }}, thanks for shopping with us — order <strong>#{{ order.pk }}</strong> is in.</p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:20px;">
+                {% for item in items %}
+                <tr style="border-bottom:1px solid #ece8e1;">
+                  <td style="padding:12px 0;">
+                    <div style="font-weight:bold;">{{ item.product_name }}</div>
+                    <div style="color:#6b675f;font-size:13px;">Size {{ item.size }} · Qty {{ item.quantity }}</div>
+                  </td>
+                  <td style="padding:12px 0;text-align:right;white-space:nowrap;">KSh {{ item.line_total|floatformat:0|intcomma }}</td>
+                </tr>
+                {% endfor %}
+                <tr>
+                  <td style="padding:16px 0 0;font-weight:bold;">Total</td>
+                  <td style="padding:16px 0 0;text-align:right;font-weight:bold;">KSh {{ order.total|floatformat:0|intcomma }}</td>
+                </tr>
+              </table>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ec;border-radius:10px;padding:16px;margin-bottom:8px;">
+                <tr><td style="padding:4px 16px;color:#6b675f;font-size:13px;">Payment method</td><td style="padding:4px 16px;text-align:right;font-size:13px;">{{ order.get_payment_method_display }}</td></tr>
+                <tr><td style="padding:4px 16px;color:#6b675f;font-size:13px;">{% if order.pickup %}Pickup{% else %}Delivery to{% endif %}</td><td style="padding:4px 16px;text-align:right;font-size:13px;">{% if order.pickup %}In-store{% else %}{{ order.address }}{% endif %}</td></tr>
+                <tr><td style="padding:4px 16px;color:#6b675f;font-size:13px;">Contact</td><td style="padding:4px 16px;text-align:right;font-size:13px;">{{ order.phone }}</td></tr>
+              </table>
+
+              <p style="color:#6b675f;font-size:13px;margin-top:24px;">We'll reach out at the number above to confirm payment and delivery. Questions? Just reply to this email.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

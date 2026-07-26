@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Check your inbox — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card reveal in" style="text-align:center">
+    <h1>Almost there</h1>
+    <p class="sub">
+      We've sent a confirmation link to your email address. Click it to
+      activate your account — the link expires in a few days.
+    </p>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:18px">
+      Didn't get it? Check spam, or
+      <a href="{% url 'account_login' %}" style="color:var(--primary);font-weight:600">try signing in again</a>
+      — we'll send a fresh link automatically.
+    </p>
+  </div>
+</div>
+{% endblock %}

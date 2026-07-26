@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ STORE_NAME }} — Your Shoe Clinic{% endblock %}
+{% block content %}
+
+<section class="hero" style="padding:0">
+  <div class="hero-slides" id="heroSlides">
+    {% for slide in hero_slides %}
+      <div class="slide {% if forloop.first %}active{% endif %}" style="background-image:url('{{ slide.image.url }}')">
+        <div class="slide-content">
+          {% if slide.kicker %}<span class="kicker">{{ slide.kicker }}</span>{% endif %}
+          <h1>{{ slide.title }}</h1>
+          {% if slide.subtitle %}<p>{{ slide.subtitle }}</p>{% endif %}
+          {% if slide.cta_url %}<a href="{{ slide.cta_url }}" class="btn btn-accent">{{ slide.cta_text|default:"Shop Now" }} →</a>{% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="slide active" style="background-image:url('{% static 'img/shop-hero.jpg' %}')">
+        <div class="slide-content">
+          <span class="kicker">Welcome</span>
+          <h1>Step Into Your Shoe Clinic</h1>
+          <p>Hand-picked footwear for every step — fresh arrivals, honest prices, real comfort.</p>
+          <a href="{% url 'store:shop' %}" class="btn btn-accent">Shop Now →</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <button class="hero-arrow prev" aria-label="Previous" onclick="heroGo(-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="hero-arrow next" aria-label="Next" onclick="heroGo(1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="hero-dots" id="heroDots"></div>
+</section>
+
+<section class="reveal" style="padding:50px 0 40px">
+  <div class="container">
+    <div class="section-head">
+      <div><h2>Shop by Category</h2><p>Browse the full collection, curated for every kind of step.</p></div>
+      <div class="hscroll-arrows" data-hscroll-wrap>
+        <button type="button" class="hs-arrow" data-hscroll-prev aria-label="Scroll left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="hs-arrow" data-hscroll-next aria-label="Scroll right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="cat-scroll-wrap" data-hscroll-wrap>
+    <div class="cat-scroll" data-hscroll>
+      {% for cat in categories %}
+        <a class="cat-pill reveal" href="{% url 'products:category' cat.slug %}" style="animation-delay:{{ forloop.counter0|add:0 }}0ms">
+          <span class="cat-pill-img" style="background-image:url('{% if cat.display_image_url %}{{ cat.display_image_url }}{% else %}{% static 'img/men-shopping.jpg' %}{% endif %}')"></span>
+          <span class="cat-pill-label">{{ cat.name }}</span>
+        </a>
+      {% empty %}
+        <p style="color:var(--muted);padding:0 20px">No categories yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if brands %}
+<section class="reveal" style="padding:20px 0 60px">
+  <div class="container">
+    <div class="section-head">
+      <div><h2>Brands We Carry</h2><p>The names sneakerheads trust — all under one roof.</p></div>
+    </div>
+  </div>
+  <div class="brand-marquee">
+    <div class="brand-track">
+      {% for b in brands %}
+        <a class="brand-item" href="{% url 'store:shop' %}?q={{ b.name|urlencode }}">
+          {% if b.logo %}
+            <span class="brand-logo"><img src="{{ b.logo.url }}" alt="{{ b.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:50%"></span>
+          {% else %}
+            <span class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16l3-6 4 3 3-7 6 10z"/></svg></span>
+          {% endif %}
+          <span class="brand-name">{{ b.name }}</span>
+        </a>
+      {% endfor %}
+      {% for b in brands %}
+        <a class="brand-item" aria-hidden="true" tabindex="-1" href="{% url 'store:shop' %}?q={{ b.name|urlencode }}">
+          {% if b.logo %}
+            <span class="brand-logo"><img src="{{ b.logo.url }}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%"></span>
+          {% else %}
+            <span class="brand-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16l3-6 4 3 3-7 6 10z"/></svg></span>
+          {% endif %}
+          <span class="brand-name">{{ b.name }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section style="background:var(--surface)">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><h2>Best Sellers</h2><p>What our customers are walking in this season.</p></div>
+      <a href="{% url 'store:shop' %}" class="btn btn-outline">View All</a>
+    </div>
+    <div class="product-grid">
+      {% for p in featured %}
+        {% include "store/_product_card.html" with product=p %}
+      {% empty %}
+        <div class="empty"><h2>No shoes here yet</h2><p>Check back soon — new arrivals are on the way.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="testimonials-section reveal" style="background-image:url('{% static 'img/testimonials-bg.jpg' %}')">
+  <div class="container">
+    <div class="section-head reveal"><div><h2>What Customers Say</h2></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+      <div class="testimonial reveal"><div class="stars">★★★★★</div><p>"Legit kicks and fast delivery to Nairobi CBD. My order came in perfect condition."</p><cite>— Brian K.</cite></div>
+      <div class="testimonial reveal"><div class="stars">★★★★★</div><p>"The best sneaker plug in Athi River. Staff let me try on several pairs before I found the one!"</p><cite>— Wanjiku M.</cite></div>
+      <div class="testimonial reveal"><div class="stars">★★★★★</div><p>"Got my son a pair of kids' shoes and he refuses to take them off. Great prices too."</p><cite>— Peter O.</cite></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let heroIdx=0; const slides=document.querySelectorAll("#heroSlides .slide"); const dotsWrap=document.getElementById("heroDots");
+dotsWrap.innerHTML = [...slides].map((_,i)=>`<button aria-label="Slide ${i+1}" onclick="heroSet(${i})"${i===0?' class="active"':''}></button>`).join("");
+function heroSet(i){ heroIdx=(i+slides.length)%slides.length; slides.forEach((s,k)=>s.classList.toggle("active",k===heroIdx)); dotsWrap.querySelectorAll("button").forEach((d,k)=>d.classList.toggle("active",k===heroIdx)); }
+function heroGo(d){ heroSet(heroIdx+d); }
+let heroTimer=setInterval(()=>heroGo(1),6000);
+document.getElementById("heroSlides").addEventListener("mouseenter",()=>clearInterval(heroTimer));
+document.getElementById("heroSlides").addEventListener("mouseleave",()=>heroTimer=setInterval(()=>heroGo(1),6000));
+</script>
+{% endblock %}

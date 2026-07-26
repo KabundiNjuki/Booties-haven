@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My account — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="profile-wrap">
+  <h1 style="margin-bottom:24px">My account</h1>
+  <div class="profile-card">
+    <div class="link-row" style="align-items:center;gap:16px">
+      {% if user.profile_picture %}
+        <img src="{{ user.profile_picture.url }}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">
+      {% else %}
+        <span style="width:56px;height:56px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem">{{ user.initial }}</span>
+      {% endif %}
+      <div>
+        <strong>{{ user.display_name }}</strong><br>
+        <span style="color:var(--muted);font-size:.88rem">{{ user.email }}</span>
+      </div>
+    </div>
+
+    <p style="color:var(--muted);font-size:.85rem;margin-top:16px">
+      Your name and photo come from your Google account.
+    </p>
+
+    <div class="link-row" style="margin-top:20px">
+      <a href="{% url 'store:order_history' %}" style="color:var(--primary);font-weight:600">My orders</a>
+    </div>
+    <div class="link-row">
+      <a href="{% url 'account_logout' %}" style="color:var(--error);font-weight:600">Sign out</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

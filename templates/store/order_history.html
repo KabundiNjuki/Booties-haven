@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My orders — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section>
+  <div class="container" style="max-width:820px">
+    <h1 style="margin-bottom:24px">My orders</h1>
+    {% if orders %}
+      {% for order in orders %}
+        <div class="co-panel" style="margin-bottom:18px">
+          <div class="summary-line">
+            <span><b>Order BHB-{{ order.id }}</b> · {{ order.created_at|date:"M j, Y" }}</span>
+            <span class="status-pill {% if order.status == 'fulfilled' %}status-on{% endif %}">{{ order.get_status_display }}</span>
+          </div>
+          {% for item in order.items.all %}
+            <div class="summary-line"><span>{{ item.product_name }} × {{ item.quantity }} · {{ item.size }}</span><span>KSh {{ item.line_total|floatformat:0|intcomma }}</span></div>
+          {% endfor %}
+          <div class="summary-total"><span>Total</span><span>KSh {{ order.total|floatformat:0|intcomma }}</span></div>
+          <a href="{% url 'store:order_confirmation' order_id=order.id %}" style="color:var(--primary);font-weight:600;font-size:.88rem">View details</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--muted)">You haven't placed any orders yet.</p>
+      <a class="btn btn-primary" href="{% url 'store:shop' %}">Start shopping</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

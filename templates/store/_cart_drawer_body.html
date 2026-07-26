@@ -1,0 +1,26 @@
+{% load humanize %}
+{% if items %}
+  {% for item in items %}
+  <div class="cart-line" data-line="{{ item.key }}">
+    {% if item.product.primary_image %}
+      <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}">
+    {% else %}
+      <img src="https://images.pexels.com/photos/1456706/pexels-photo-1456706.jpeg?auto=compress&cs=tinysrgb&w=200" alt="{{ item.product.name }}">
+    {% endif %}
+    <div class="cl-body">
+      <div class="cl-title">{{ item.product.name }}</div>
+      <div class="cl-meta">Size {{ item.size }} · Qty {{ item.quantity }} · KSh {{ item.product.current_price|intcomma }}</div>
+      <button type="button" class="cl-remove" data-remove-url="{% url 'store:remove_from_cart' item.key %}">Remove</button>
+    </div>
+    <div style="font-weight:700;white-space:nowrap">KSh {{ item.product.current_price|floatformat:0|intcomma }}</div>
+  </div>
+  {% endfor %}
+  <div class="total-row" style="margin-top:16px">
+    <span>Subtotal</span><span>KSh {{ total|floatformat:0|intcomma }}</span>
+  </div>
+{% else %}
+  <div class="empty" style="padding:40px 10px">
+    <h3 style="margin-bottom:6px">Your bag is empty</h3>
+    <p style="margin:0">Add something you love — it'll show up here.</p>
+  </div>
+{% endif %}

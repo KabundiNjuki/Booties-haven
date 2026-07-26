@@ -1,0 +1,20 @@
+# Secrets — mount these at runtime instead, never bake into the image
+.env
+firebase.json
+firebase-service-account.json
+
+# Dev/runtime state
+db.sqlite3
+media/
+staticfiles/
+__pycache__/
+*.pyc
+*.pyo
+
+# VCS / editor / misc
+.git/
+.gitignore
+.vscode/
+.idea/
+node_modules/
+*.md

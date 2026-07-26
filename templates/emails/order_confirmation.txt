@@ -1,0 +1,16 @@
+Order #{{ order.pk }} confirmed — {{ STORE_NAME }}
+
+Hi {{ order.full_name }},
+
+Thanks for your order! Here's what we've got:
+
+{% for item in items %}- {{ item.product_name }} (size {{ item.size }}) x{{ item.quantity }} — KSh {{ item.line_total|floatformat:0 }}
+{% endfor %}
+Total: KSh {{ order.total|floatformat:0 }}
+Payment method: {{ order.get_payment_method_display }}
+{% if order.pickup %}Pickup at the store{% else %}Delivery address: {{ order.address }}{% endif %}
+{% if order.notes %}Notes: {{ order.notes }}{% endif %}
+
+We'll be in touch at {{ order.phone }} to confirm payment and delivery.
+
+— {{ STORE_NAME }}

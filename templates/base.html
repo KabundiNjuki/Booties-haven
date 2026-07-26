@@ -1,0 +1,173 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ STORE_NAME }} — Your Shoe Clinic{% endblock %}</title>
+<link rel="icon" href="{% static 'img/logo.webp' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="brand" href="{% url 'store:home' %}">
+      <img src="{% static 'img/logo.webp' %}" alt="{{ STORE_NAME }}">
+      <span>{{ STORE_NAME }}<small>Your Shoe Clinic</small></span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="{% url 'store:home' %}"{% if request.resolver_match.url_name == 'home' %} class="active"{% endif %}>Home</a>
+      <a href="{% url 'store:shop' %}"{% if request.resolver_match.url_name == 'shop' or request.resolver_match.url_name == 'category' %} class="active"{% endif %}>Shop</a>
+      <a href="{% url 'store:about' %}"{% if request.resolver_match.url_name == 'about' %} class="active"{% endif %}>About</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="icon-btn" id="searchToggle" aria-label="Search" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:profile' %}" class="icon-btn nav-avatar" title="Account" aria-label="Account">
+          {% if user.profile_picture %}
+            {# Uploaded profile picture #}
+            <img src="{{ user.profile_picture.url }}" alt="{{ user.display_name }}" class="avatar-img">
+          {% else %}
+            {# Check for Google social account avatar #}
+            {% load socialaccount %}
+            {% get_social_accounts user as social_accounts %}
+            {% with google_account=social_accounts.google.0 %}
+              {% if google_account and google_account.extra_data.picture %}
+                <img src="{{ google_account.extra_data.picture }}" alt="{{ user.display_name }}" class="avatar-img">
+              {% else %}
+                {# Fallback: initial letter avatar #}
+                <span class="avatar-initial">{{ user.initial }}</span>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
+        </a>
+      {% else %}
+        <a href="{% url 'account_login' %}" class="icon-btn" title="Sign in" aria-label="Sign in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        </a>
+      {% endif %}
+      <a href="{% url 'store:cart' %}" class="icon-btn" title="Bag" aria-label="Bag" id="cartIconBtn" data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-13z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 3H2"/></svg>
+        <span class="cart-count" id="cartCount">{{ cart_count|default:0 }}</span>
+      </a>
+    </div>
+  </div>
+  <div class="header-search" id="headerSearch" hidden>
+    <div class="header-search-inner">
+      <form action="{% url 'store:shop' %}" method="get" id="headerSearchForm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="headerSearchInput" name="q" type="search" placeholder="Search sneakers, brands, styles..." autocomplete="off" value="{{ request.GET.q }}">
+        <button type="button" class="icon-btn" id="searchClose" aria-label="Close search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </form>
+      <!-- Live search results dropdown -->
+      <div class="search-dropdown" id="searchDropdown" hidden>
+        <div id="searchDropdownInner"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Cart drawer: add-to-cart never leaves the page you're on, it just slides this in -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3>Your Bag</h3>
+    <button type="button" class="icon-btn" id="drawerClose" aria-label="Close bag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cartDrawerBody">
+    <div class="empty" style="padding:40px 10px"><p>Loading your bag…</p></div>
+  </div>
+  <div class="drawer-foot">
+    <a href="{% url 'store:checkout' %}" class="btn btn-accent btn-block">Checkout →</a>
+    <button type="button" class="btn btn-outline btn-block" id="drawerKeepShopping" style="margin-top:10px">Keep shopping</button>
+  </div>
+</aside>
+
+<!-- Quick view modal: opened from product cards without leaving the grid -->
+<div class="drawer-backdrop" id="qvBackdrop"></div>
+<div class="qv-modal" id="qvModal" aria-hidden="true">
+  <button type="button" class="icon-btn qv-close" id="qvClose" aria-label="Close quick view">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="qv-body" id="qvBody"><div class="empty" style="padding:60px"><p>Loading…</p></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+{% if messages %}
+<div class="flash-wrap">
+  {% for m in messages %}
+    <div class="flash flash-{{ m.tags }}">{{ m }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="site-main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <img src="{% static 'img/logo.webp' %}" alt="{{ STORE_NAME }}" style="height:56px;background:#fff;padding:6px;border-radius:8px;margin-bottom:14px">
+        <p style="color:#bbb;font-size:.9rem;max-width:360px">Booties Haven Boutique, located at Signature Mall, Athi River, Kenya. Shop top brands and a stylish collection of kids' shoes.</p>
+        <div class="footer-socials">
+          <a href="https://www.facebook.com" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-8h3l1-4h-4V7c0-1 .3-2 2-2h2V1.5C16.5 1.4 15 1 13.5 1 10.7 1 9 2.7 9 5.7V10H6v4h3v8h4z"/></svg></a>
+          <a href="https://www.instagram.com/booties_haven_boutique" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="https://www.tiktok.com/@bootieshaven" aria-label="TikTok"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.5 2.5 2.5 4 5 4v3c-1.7 0-3.3-.5-5-1.5V16a6 6 0 11-6-6v3a3 3 0 103 3V3h3z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <a href="{% url 'store:shop' %}">All Shoes</a>
+        {% for cat in categories_nav %}
+          <a href="{% url 'products:category' cat.slug %}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <a>Mon–Sat: 9AM–7PM</a>
+        <a>Sunday: 10AM–6PM</a>
+        <h4 style="margin-top:20px">Account</h4>
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}">My account</a>
+          <a href="{% url 'account_logout' %}">Sign out</a>
+        {% else %}
+          <a href="{% url 'account_login' %}">Sign in</a>
+        {% endif %}
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a>Signature Mall,<br>Athi River, Kenya</a>
+        <a href="tel:+254745730049">+254 745 730049</a>
+        <a href="mailto:enquiries@bootieshavenboutique.com">enquiries@bootieshavenboutique.com</a>
+      </div>
+    </div>
+    <div class="footer-copy">© {% now "Y" %} {{ STORE_NAME }} Boutique | All rights reserved.</div>
+  </div>
+</footer>
+<a class="wa-fab" href="https://wa.me/254745730049" aria-label="Chat on WhatsApp" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 3.5A11.5 11.5 0 002.6 18.1L1.5 22.5l4.6-1.2A11.5 11.5 0 1020 3.5zM12 20.4a8.4 8.4 0 01-4.3-1.2l-.3-.2-2.7.7.7-2.6-.2-.3A8.4 8.4 0 1112 20.4zm4.6-6.3c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1s-.7.8-.8 1c-.2.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.7-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5s0-.4 0-.5-.6-1.5-.9-2c-.2-.5-.4-.4-.6-.5H8c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.2.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2c-.1-.1-.3-.2-.6-.3z"/></svg>
+</a>
+
+<script>
+window.CART_DRAWER_URL = "{% url 'store:cart_drawer' %}";
+window.SEARCH_SUGGESTIONS_URL = "{% url 'store:search_suggestions' %}";
+</script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

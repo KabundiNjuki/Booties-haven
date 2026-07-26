@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Order Confirmed — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section>
+  <div class="container" style="max-width:720px;text-align:center">
+    <div style="width:80px;height:80px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2.4rem">✓</div>
+    <h1>Thank you for your order!</h1>
+    <p style="color:var(--muted)">Order reference: <b>BHB-{{ order.id }}</b></p>
+    <div class="co-panel" style="text-align:left;margin-top:30px">
+      <h3 style="margin-top:0">Items</h3>
+      {% for item in order.items.all %}
+        <div class="summary-line"><span>{{ item.product_name }} × {{ item.quantity }} · {{ item.size }}</span><span>KSh {{ item.line_total|floatformat:0|intcomma }}</span></div>
+      {% endfor %}
+      <div class="summary-total"><span>Total</span><span>KSh {{ order.total|floatformat:0|intcomma }}</span></div>
+      <p style="color:var(--muted);margin-top:14px">Payment method: {{ order.get_payment_method_display }}</p>
+      {% if order.payment_method == "card" %}
+        <p style="color:var(--muted)">Payment status: {{ order.get_status_display }}</p>
+        {% if order.status == "pending" %}
+          <a class="btn btn-primary" href="{% url 'payments:retry' order_id=order.id %}" style="margin-top:6px;display:inline-block">Complete payment</a>
+        {% else %}
+          {% with txn=order.transactions.first %}
+          {% if txn and txn.status == "success" %}
+          <div class="co-panel" style="text-align:left;margin-top:16px;background:var(--surface)">
+            <h4 style="margin-top:0">Paystack receipt</h4>
+            <div class="summary-line"><span>Reference</span><span>{{ txn.reference }}</span></div>
+            {% if txn.channel %}<div class="summary-line"><span>Channel</span><span>{{ txn.channel|title }}</span></div>{% endif %}
+            {% if txn.paid_at %}<div class="summary-line"><span>Paid at</span><span>{{ txn.paid_at|date:"M j, Y, P" }}</span></div>{% endif %}
+            <div class="summary-line"><span>Amount paid</span><span>{{ txn.currency }} {{ txn.amount|floatformat:0|intcomma }}</span></div>
+          </div>
+          {% endif %}
+          {% endwith %}
+        {% endif %}
+      {% endif %}
+      {% if order.pickup %}
+        <p style="color:var(--muted)">Pickup at Signature Mall, Athi River</p>
+      {% else %}
+        <p style="color:var(--muted)">Delivering to: {{ order.address }}</p>
+      {% endif %}
+    </div>
+    <p style="margin-top:30px">We'll call or WhatsApp <b>{{ order.phone }}</b> shortly to confirm payment and delivery. Reach us at <a href="tel:+254745730049">+254 745 730049</a> for anything else.</p>
+    <a class="btn btn-primary" href="{% url 'store:shop' %}">Continue Shopping</a>
+  </div>
+</section>
+{% endblock %}

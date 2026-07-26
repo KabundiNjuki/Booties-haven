@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}About & Contact — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section style="padding-top:40px">
+  <div class="container" style="display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center">
+    <div class="reveal">
+      <span class="product-cat">Our Story</span>
+      <h1>Kenya's Boutique Shoe Destination</h1>
+      <p>Booties Haven Boutique started in Athi River with one belief: everyone deserves fresh shoes that fit their vibe and their budget. We stock hand-picked footwear across every category, for every member of the family.</p>
+      <p>Walk into our Signature Mall store and you'll find real product, real staff, and no gimmicks. Prefer to shop online? We deliver across Nairobi and the entire country.</p>
+      <div style="display:flex;gap:30px;margin-top:20px">
+        <div><h2 style="margin:0">500+</h2><small>Happy customers</small></div>
+        <div><h2 style="margin:0">50+</h2><small>Shoe styles</small></div>
+        <div><h2 style="margin:0">7</h2><small>Top brands</small></div>
+      </div>
+    </div>
+    <img class="reveal" src="https://images.unsplash.com/photo-1519415943484-9fa1873496d4?auto=format&fit=crop&w=900&q=80" alt="Sneaker store" style="border-radius:var(--radius);aspect-ratio:1;object-fit:cover">
+  </div>
+</section>
+
+<section id="contact" style="background:var(--surface)">
+  <div class="container">
+    <div class="section-head reveal"><div><h2>Visit or Contact Us</h2><p>Signature Mall, Athi River — right off the highway.</p></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px">
+      <div class="co-panel reveal">
+        <h3>{{ STORE_NAME }} Boutique</h3>
+        <p><b>Address:</b><br>Signature Mall, Athi River, Kenya</p>
+        <p><b>Phone:</b> <a href="tel:+254745730049">+254 745 730049</a></p>
+        <p><b>Email:</b> <a href="mailto:enquiries@bootieshavenboutique.com">enquiries@bootieshavenboutique.com</a></p>
+        <p><b>Hours:</b><br>Mon–Sat: 9AM – 7PM<br>Sunday: 10AM – 6PM</p>
+        <a class="btn btn-accent" href="https://wa.me/254745730049" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+      <iframe class="reveal" src="https://www.google.com/maps?q=Signature+Mall+Athi+River+Kenya&output=embed" style="border:0;width:100%;height:100%;min-height:340px;border-radius:var(--radius)" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+{% endblock %}

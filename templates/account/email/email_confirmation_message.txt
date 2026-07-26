@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktrans %}Hi {{ user.display_name }},
+
+Thanks for signing up at Booties Haven. Click the link below to confirm your email address and activate your account:
+
+{{ activate_url }}
+
+This link expires in a few days. If you didn't create this account, you can safely ignore this email.
+
+— Booties Haven Boutique{% endblocktrans %}{% endautoescape %}

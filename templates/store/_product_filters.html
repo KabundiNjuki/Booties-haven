@@ -1,0 +1,40 @@
+{% load humanize %}
+<form method="get" class="shop-filters co-panel">
+  {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+  {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+
+  {% if brands %}
+  <h4 style="margin-top:0">Brand</h4>
+  <div class="filter-group">
+    {% for b in brands %}
+      <label class="filter-check">
+        <input type="checkbox" name="brand" value="{{ b.slug }}" {% if b.slug in selected_brands %}checked{% endif %}>
+        {{ b.name }}
+      </label>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if available_sizes %}
+  <h4>Size</h4>
+  <div class="chip-row">
+    {% for s in available_sizes %}
+      <label class="chip size-filter-chip {% if s in selected_sizes %}active{% endif %}">
+        <input type="checkbox" name="size" value="{{ s }}" {% if s in selected_sizes %}checked{% endif %}>
+        {{ s }}
+      </label>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h4>Price (KSh)</h4>
+  <div class="form-row">
+    <input type="number" min="0" name="price_min" placeholder="Min" value="{{ price_min }}">
+    <input type="number" min="0" name="price_max" placeholder="Max" value="{{ price_max }}">
+  </div>
+
+  <button type="submit" class="btn btn-outline btn-block" style="margin-top:16px">Apply filters</button>
+  {% if selected_brands or selected_sizes or price_min or price_max %}
+    <a href="?{{ clear_qs }}" style="display:block;text-align:center;margin-top:10px;color:var(--muted);font-size:.85rem">Clear filters</a>
+  {% endif %}
+</form>

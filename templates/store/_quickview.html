@@ -1,0 +1,50 @@
+{% load humanize %}
+{% load store_extras %}
+<div class="qv-grid">
+  <div class="qv-media gallery">
+    {% if images %}
+      <img id="qvMainImage" class="gallery-main" src="{{ images.0.image.url }}" alt="{{ product.name }}">
+    {% else %}
+      <img id="qvMainImage" class="gallery-main" src="https://images.pexels.com/photos/1456706/pexels-photo-1456706.jpeg?auto=compress&cs=tinysrgb&w=900" alt="{{ product.name }}">
+    {% endif %}
+    {% if images|length > 1 %}
+    <div class="qv-thumbs">
+      {% for img in images %}
+        <img src="{{ img.image.url }}" class="gallery-thumb {% if forloop.first %}active{% endif %}" data-src="{{ img.image.url }}" alt="">
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="qv-info">
+    <span class="product-cat">{{ product.category.name }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</span>
+    <h2 style="margin:6px 0 8px">{{ product.name }}</h2>
+    <div class="pd-price">
+      KSh {{ product.current_price|intcomma }}
+      {% if product.has_active_offer %}<span class="price-old">KSh {{ product.regular_price|intcomma }}</span>{% endif %}
+    </div>
+    <p style="color:#444;max-height:96px;overflow:auto">{{ product.description|linebreaksbr }}</p>
+
+    {% if product.is_sold_out %}
+      <div class="empty" style="padding:16px;text-align:left"><strong>Sold out in all sizes.</strong></div>
+    {% else %}
+      <form class="ajax-add-form" method="post" action="{% url 'store:add_to_cart' %}">
+        {% csrf_token %}
+        <input type="hidden" name="slug" value="{{ product.slug }}">
+        <span class="label">Size</span>
+        <div class="size-list">
+          {% for s in sizes %}
+            <button type="button" class="size-chip {% if not s.available %}disabled{% endif %}" data-size="{{ s.size }}" data-stock="{{ s.stock }}" {% if not s.available %}disabled{% endif %}>{{ s.size }}</button>
+          {% empty %}
+            <span style="color:var(--muted)">No sizes configured.</span>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="size" required>
+        <input type="hidden" name="quantity" value="1">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button type="submit" class="btn btn-primary">Add to Cart</button>
+          <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-outline">Full details</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>

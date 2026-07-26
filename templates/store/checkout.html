@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Checkout — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section style="padding-top:40px;background:var(--surface)">
+  <div class="container">
+    <h1 style="margin-bottom:24px">Checkout</h1>
+    <form method="post" class="co-grid" style="padding:0 0 60px">
+      {% csrf_token %}
+      <div>
+        <div class="co-panel" style="margin-bottom:20px">
+          <h3 style="margin-top:0">Delivery Details</h3>
+          <div class="form-row">
+            <div>
+              <span class="label">Full name</span>
+              <input class="field" name="full_name" required value="{{ prefill.full_name|default:'' }}">
+            </div>
+            <div>
+              <span class="label">Phone</span>
+              <input class="field" name="phone" placeholder="07XXXXXXXX or 2547XXXXXXXX" required>
+            </div>
+          </div>
+          <span class="label">Email address</span>
+          <input type="email" class="field" name="email" required value="{{ prefill.email|default:'' }}" placeholder="your@email.com">
+          <span class="label">Delivery address</span>
+          <textarea class="field" name="address" rows="2" placeholder="Estate / street / building"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem">
+            <input type="checkbox" name="pickup"> Pick up at Signature Mall, Athi River
+          </label>
+          <span class="label">Order notes (optional)</span>
+          <textarea class="field" name="notes" rows="2" placeholder="Any special instructions..."></textarea>
+        </div>
+
+        <div class="co-panel co-trust-panel">
+          <div class="trust-row">
+            <span>🔒 Your details are only used for this order</span>
+            <span>💳 Secure payment via Paystack</span>
+          </div>
+          {% if not user.is_authenticated %}
+          <p style="font-size:.85rem;color:var(--muted);margin:10px 0 0;text-align:center">
+            Want to track your orders?
+            <a href="{% url 'account_login' %}" style="color:var(--primary);font-weight:600">Sign in with Google</a> &mdash; it's optional.
+          </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <aside>
+        <div class="co-panel" style="position:sticky;top:20px">
+          <h3 style="margin-top:0">Order Summary</h3>
+          {% for item in items %}
+            <div class="summary-line">
+              <span>{{ item.product.name }} <small style="color:var(--muted)">× {{ item.quantity }} &middot; {{ item.size }}</small></span>
+              <span>KSh {{ item.product.current_price|intcomma }}</span>
+            </div>
+          {% endfor %}
+          <div class="summary-line"><span>Shipping</span><span>At delivery</span></div>
+          <div class="summary-total"><span>Total</span><span>KSh {{ total|floatformat:0|intcomma }}</span></div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;padding:16px;font-size:1.05rem;letter-spacing:.5px">
+            Pay with Paystack →
+          </button>
+          <p style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:10px">
+            You'll be redirected to Paystack to complete payment securely.
+          </p>
+        </div>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}
